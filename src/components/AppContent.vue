@@ -997,7 +997,7 @@ const downloadImage = (image) => {
 </script>
 
 <style>
-/* ── 디자인 토큰 (mockup/redesign.html 시안) — 강조색(--accent)·글자색(--on-accent)은 설정에서 JS 가 넣는다 ── */
+/* ── 디자인 토큰 (2026-11-21 redesign 시안, 시안 파일은 삭제됨 — git 0eec12e) — 강조색(--accent)·글자색(--on-accent)은 설정에서 JS 가 넣는다 ── */
 :root {
     --accent: #3B6CF6; --on-accent: #fff;
     --bg: #F6F7F9; --surface: #fff; --text: #191C22; --sub: #6B7280; --line: #E5E7EB; --chip: #F0F1F4;
