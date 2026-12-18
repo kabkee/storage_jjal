@@ -49,8 +49,25 @@ export const authorId = (sub, salt) => crypto.createHash('sha256').update(`${sal
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const num = (v, min, max, dflt) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : dflt);
 
-/** 문구 넣기 창의 설정(위치·크기·색·배경)만 허용한 값으로 걸러 낸다 */
+export const MAX_LAYERS = 5;   // 한 짤에 넣을 수 있는 문구 수 (첫 문구 + 추가 4개)
+
+/**
+ * 문구 넣기 창의 설정(위치·크기·색·배경)만 허용한 값으로 걸러 낸다.
+ * 문구가 여러 개면 첫 문구는 text·style 그대로, 나머지는 style.more = [{ text, ...style }] 로 온다.
+ */
 export function cleanStyle(s = {}) {
+    const out = cleanOne(s);
+    if (Array.isArray(s.more)) {
+        const more = s.more.slice(0, MAX_LAYERS - 1).flatMap((m) => {
+            try { return [{ text: cleanText(m?.text), ...cleanOne(m || {}) }]; }
+            catch { return []; }   // 빈 문구·너무 긴 문구는 빼고 저장
+        });
+        if (more.length) out.more = more;
+    }
+    return out;
+}
+
+function cleanOne(s) {
     return {
         x: num(s.x, 0, 1, 0.5),
         y: num(s.y, 0, 1, 0.88),

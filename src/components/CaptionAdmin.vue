@@ -26,7 +26,7 @@
                     <img v-if="thumbOf(c.image)" :src="thumbOf(c.image)" alt="" class="th" loading="lazy">
                     <div v-else class="th none">#{{ c.image }}</div>
                     <div class="body">
-                        <div class="t">{{ c.text }}</div>
+                        <div class="t">{{ captionLabel(c) }}</div>
                         <div class="meta">
                             #{{ c.image }} {{ nameOf(c.image) }} · {{ c.name }} · {{ when(c.at) }}
                             <span v-if="c.hidden" class="tag">숨김</span>
@@ -44,7 +44,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { listAllCaptions, setCaptionHidden, deleteCaption } from '@/utils/captionsApi';
+import { captionLabel, listAllCaptions, setCaptionHidden, deleteCaption } from '@/utils/captionsApi';
 
 const props = defineProps({ images: { type: Array, default: () => [] } });
 const emit = defineEmits(['close', 'toast']);
@@ -65,7 +65,7 @@ const shown = computed(() => {
     const k = q.value.trim().normalize('NFC').toLowerCase();
     return items.value.filter(c =>
         (filter.value === 'all' || (filter.value === 'hidden') === !!c.hidden) &&
-        (!k || `${c.text} ${c.name} ${nameOf(c.image)}`.toLowerCase().includes(k)));
+        (!k || `${captionLabel(c)} ${c.name} ${nameOf(c.image)}`.toLowerCase().includes(k)));
 });
 
 const load = async () => {
@@ -80,7 +80,7 @@ const toggle = async (c) => {
     catch (e) { emit('toast', { message: e.message, type: 'error' }); }
 };
 const remove = async (c) => {
-    if (!confirm(`「${c.text}」 문구를 지울까요? (되돌릴 수 없어요)`)) return;
+    if (!confirm(`「${captionLabel(c)}」 문구를 지울까요? (되돌릴 수 없어요)`)) return;
     try { await deleteCaption(c.id); items.value = items.value.filter(x => x.id !== c.id); }
     catch (e) { emit('toast', { message: e.message, type: 'error' }); }
 };

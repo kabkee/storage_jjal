@@ -14,6 +14,10 @@ async function call(method, path = '', body) {
     return j;
 }
 
+// 문구 모음 한 건 = 첫 문구(text·style) + 나머지(style.more = [{ text, ...style }]) → 「첫 / 둘째」 한 줄로
+export const captionLabel = (c) =>
+    [c.text, ...(c.style?.more || []).map(m => m.text)].map(t => String(t).replace(/\n/g, ' ')).join(' / ');
+
 export const listCaptions = (image) => call('GET', `?image=${encodeURIComponent(image)}`);
 export const listAllCaptions = () => call('GET', '?all=1');
 export const saveCaption = (image, text, style) => call('POST', '', { image, text, style });

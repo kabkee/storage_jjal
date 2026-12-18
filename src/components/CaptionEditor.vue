@@ -10,72 +10,83 @@
             <div class="cap-body">
                 <div class="stage">
                     <canvas ref="canvas" class="preview" :class="{ dragging, picking }"
-                        :title="picking ? '배경으로 쓸 색을 그림에서 누르세요' : '끌어서 글자 위치 옮기기'"
+                        :title="picking ? '배경으로 쓸 색을 그림에서 누르세요' : '문구를 끌어서 옮기기'"
                         @pointerdown="onDown" @pointermove="onMove" @pointerup="onUp" @pointercancel="onUp"></canvas>
                     <div v-if="!loaded" class="loading">불러오는 중…</div>
                     <div v-if="picking" class="pick-hint">🎯 그림에서 배경으로 쓸 색을 누르세요</div>
                 </div>
 
                 <div class="controls">
+                    <!-- 문구 여러 개: 말풍선이 둘인 짤처럼 자리가 여러 곳일 때. 아래 설정은 고른 문구에만 적용된다 -->
+                    <div class="layers">
+                        <div v-for="(l, i) in layers" :key="l.id" class="layer" :class="{ on: i === active }">
+                            <button class="layer-pick" :title="l.text || `문구 ${i + 1}`" @click="selectLayer(i)">
+                                {{ l.text.trim() ? l.text.trim().replace(/\n/g, ' ') : `문구 ${i + 1}` }}
+                            </button>
+                            <button v-if="layers.length > 1" class="layer-x" :aria-label="`문구 ${i + 1} 지우기`" @click="removeLayer(i)">×</button>
+                        </div>
+                        <button v-if="layers.length < MAX_LAYERS" class="layer-add" @click="addLayer()">＋ 문구 추가</button>
+                    </div>
                     <!-- v-model 은 한글 조합이 끝날 때까지 값을 안 넘겨서 글자가 늦게 그려진다 → input 이벤트 값을 직접 받는다 -->
-                    <textarea ref="textInput" class="text" rows="2" :value="text" placeholder="넣을 문구 (엔터로 줄바꿈)"
-                        @input="text = $event.target.value"></textarea>
+                    <textarea ref="textInput" class="text" rows="2" :value="L.text"
+                        :placeholder="layers.length > 1 ? `문구 ${active + 1} (엔터로 줄바꿈)` : '넣을 문구 (엔터로 줄바꿈)'"
+                        @input="L.text = $event.target.value"></textarea>
 
                     <div class="row">
                         <span class="lbl">위치</span>
                         <div class="seg">
-                            <button v-for="[v, l] in POSITIONS" :key="v" :class="{ on: Math.abs(pos.y - v) < 0.01 }"
-                                @click="pos = { x: 0.5, y: v }">{{ l }}</button>
+                            <button v-for="[v, l] in POSITIONS" :key="v" :class="{ on: Math.abs(L.x - 0.5) < 0.01 && Math.abs(L.y - v) < 0.01 }"
+                                @click="L.x = 0.5; L.y = v">{{ l }}</button>
                         </div>
-                        <span class="hint">그림을 끌어서 옮겨도 돼요</span>
+                        <span class="hint">그림 위 문구를 끌어서 옮겨도 돼요</span>
                     </div>
 
                     <div class="row">
                         <span class="lbl">크기</span>
-                        <input v-model.number="size" type="range" min="3" max="20" step="0.5" class="range" aria-label="글자 크기">
+                        <input v-model.number="L.size" type="range" min="3" max="20" step="0.5" class="range" aria-label="글자 크기">
                     </div>
 
                     <div class="row">
                         <span class="lbl">글자</span>
-                        <button v-for="c in COLORS" :key="c" class="sw" :class="{ on: color.toLowerCase() === c.toLowerCase() }"
-                            :style="{ background: c }" :aria-label="`글자색 ${c}`" @click="color = c"></button>
-                        <label class="sw custom" :class="{ on: !COLORS.some(c => c.toLowerCase() === color.toLowerCase()) }"
-                            :style="customStyle(color, COLORS)" title="글자색 직접 고르기">
-                            <input type="color" :value="color" aria-label="글자색 직접 고르기" @input="color = $event.target.value">
+                        <button v-for="c in COLORS" :key="c" class="sw" :class="{ on: L.color.toLowerCase() === c.toLowerCase() }"
+                            :style="{ background: c }" :aria-label="`글자색 ${c}`" @click="L.color = c"></button>
+                        <label class="sw custom" :class="{ on: !COLORS.some(c => c.toLowerCase() === L.color.toLowerCase()) }"
+                            :style="customStyle(L.color, COLORS)" title="글자색 직접 고르기">
+                            <input type="color" :value="L.color" aria-label="글자색 직접 고르기" @input="L.color = $event.target.value">
                         </label>
-                        <label class="chk"><input v-model="outline" type="checkbox"> 테두리</label>
+                        <label class="chk"><input v-model="L.outline" type="checkbox"> 테두리</label>
                     </div>
 
                     <!-- 배경: 원래 그림의 글귀를 덮고 새로 쓰고 싶을 때. 「그림에서」 로 주변 색을 찍어 오면 티가 덜 난다 -->
                     <div class="row">
                         <span class="lbl">배경</span>
                         <div class="seg">
-                            <button v-for="[v, l] in BG_MODES" :key="v" :class="{ on: bgMode === v }" @click="bgMode = v">{{ l }}</button>
+                            <button v-for="[v, l] in BG_MODES" :key="v" :class="{ on: L.bgMode === v }" @click="L.bgMode = v">{{ l }}</button>
                         </div>
                     </div>
-                    <template v-if="bgMode === 'fill'">
+                    <template v-if="L.bgMode === 'fill'">
                         <div class="row">
                             <span class="lbl"></span>
-                            <button v-for="c in BG_COLORS" :key="c" class="sw" :class="{ on: bgColor.toLowerCase() === c.toLowerCase() }"
-                                :style="{ background: c }" :aria-label="`배경색 ${c}`" @click="bgColor = c"></button>
-                            <label class="sw custom" :class="{ on: !BG_COLORS.some(c => c.toLowerCase() === bgColor.toLowerCase()) }"
-                                :style="customStyle(bgColor, BG_COLORS)" title="배경색 직접 고르기">
-                                <input type="color" :value="bgColor" aria-label="배경색 직접 고르기" @input="bgColor = $event.target.value">
+                            <button v-for="c in BG_COLORS" :key="c" class="sw" :class="{ on: L.bgColor.toLowerCase() === c.toLowerCase() }"
+                                :style="{ background: c }" :aria-label="`배경색 ${c}`" @click="L.bgColor = c"></button>
+                            <label class="sw custom" :class="{ on: !BG_COLORS.some(c => c.toLowerCase() === L.bgColor.toLowerCase()) }"
+                                :style="customStyle(L.bgColor, BG_COLORS)" title="배경색 직접 고르기">
+                                <input type="color" :value="L.bgColor" aria-label="배경색 직접 고르기" @input="L.bgColor = $event.target.value">
                             </label>
                             <button class="btn small pick" :class="{ on: picking }" @click="picking = !picking">🎯 그림에서</button>
                         </div>
                     </template>
-                    <template v-if="bgMode !== 'none'">
+                    <template v-if="L.bgMode !== 'none'">
                         <div class="row">
                             <span class="lbl"></span>
                             <div class="seg">
-                                <button :class="{ on: !bgWide }" @click="bgWide = false">글자에 맞춤</button>
-                                <button :class="{ on: bgWide }" @click="bgWide = true">가로 꽉 채움</button>
+                                <button :class="{ on: !L.bgWide }" @click="L.bgWide = false">글자에 맞춤</button>
+                                <button :class="{ on: L.bgWide }" @click="L.bgWide = true">가로 꽉 채움</button>
                             </div>
                         </div>
                         <div class="row">
                             <span class="lbl">여백</span>
-                            <input v-model.number="bgPad" type="range" min="0" max="1.5" step="0.05" class="range" aria-label="배경 여백">
+                            <input v-model.number="L.bgPad" type="range" min="0" max="1.5" step="0.05" class="range" aria-label="배경 여백">
                         </div>
                     </template>
 
@@ -90,8 +101,8 @@
                         <div v-else-if="!shared.length" class="shared-msg">아직 저장된 문구가 없어요. 첫 문구를 남겨 보세요!</div>
                         <div v-else class="shared-list">
                             <div v-for="c in shared" :key="c.id" class="shared-item" :class="{ hidden: c.hidden }">
-                                <button class="shared-text" :title="c.text" @click="applyCaption(c)">
-                                    <span class="t">{{ c.text.replace(/\n/g, ' / ') }}</span>
+                                <button class="shared-text" :title="captionLabel(c)" @click="applyCaption(c)">
+                                    <span class="t">{{ captionLabel(c) }}</span>
                                     <span class="by">{{ c.mine ? '내 문구' : c.name }} · {{ ago(c.at) }}<template v-if="c.hidden"> · 숨김</template></span>
                                 </button>
                                 <button v-if="isAdmin" class="mini" :title="c.hidden ? '다시 보이기' : '숨기기'" @click="toggleHidden(c)">{{ c.hidden ? '👁' : '🙈' }}</button>
@@ -109,8 +120,8 @@
             <div class="cap-actions" :class="{ three: sharingOn }">
                 <button class="btn primary" :disabled="!loaded" @click="copy()">📋 복사하기</button>
                 <button class="btn" :disabled="!loaded" @click="save()">⬇ 저장</button>
-                <button v-if="sharingOn" class="btn share" :disabled="!loaded || !text.trim() || saving" @click="share()"
-                    title="이 문구(글자·위치·색)를 이 짤의 문구 모음에 남겨요 — 모두에게 보여요">
+                <button v-if="sharingOn" class="btn share" :disabled="!loaded || !hasText || saving" @click="share()"
+                    title="이 문구(여러 개면 전부, 글자·위치·색까지)를 이 짤의 문구 모음에 남겨요 — 모두에게 보여요">
                     {{ saving ? '저장 중…' : '💬 문구 모음에 남기기' }}
                 </button>
             </div>
@@ -119,9 +130,9 @@
 </template>
 
 <script setup>
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { authEnabled, user, isAdmin, renderSignInButton, onSignIn } from '@/utils/googleAuth';
-import { listCaptions, saveCaption, setCaptionHidden, deleteCaption, refreshMe } from '@/utils/captionsApi';
+import { captionLabel, listCaptions, saveCaption, setCaptionHidden, deleteCaption, refreshMe } from '@/utils/captionsApi';
 
 const props = defineProps({ image: { type: Object, required: true } });
 const emit = defineEmits(['close', 'toast', 'copied']);
@@ -137,18 +148,50 @@ const FONT = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun 
 const canvas = ref(null);
 const textInput = ref(null);
 const loaded = ref(false);
-const text = ref('');
-const pos = ref({ x: 0.5, y: 0.88 });   // 글자 덩어리 가운데 (그림 대비 비율)
-const size = ref(9);                     // 글자 높이 = 그림 폭의 size%
-const color = ref('#FFFFFF');
-const outline = ref(true);
-const bgMode = ref('none');            // 'none' | 'shade'(반투명 검정) | 'fill'(단색으로 덮기)
-const bgColor = ref('#FFFFFF');
-const bgWide = ref(false);              // 배경을 그림 가로 전체로
-const bgPad = ref(0.3);                 // 배경 여백 (글자 크기 대비)
 const picking = ref(false);             // 그림에서 배경색 찍기 모드
 const dragging = ref(false);
 let img = null;
+
+// ── 문구(레이어) 여러 개 — 말풍선이 둘인 짤처럼 글자를 여러 곳에 넣을 때. 설정 칸은 고른 문구(active)에만 적용 ──
+const MAX_LAYERS = 5;                   // 서버(captions-api/lib.mjs MAX_LAYERS)와 같게
+const STYLE_DEFAULT = {
+    x: 0.5, y: 0.88,      // 글자 덩어리 가운데 (그림 대비 비율)
+    size: 9,              // 글자 높이 = 그림 폭의 size%
+    color: '#FFFFFF', outline: true,
+    bgMode: 'none',       // 'none' | 'shade'(반투명 검정) | 'fill'(단색으로 덮기)
+    bgColor: '#FFFFFF',
+    bgWide: false,        // 배경을 그림 가로 전체로
+    bgPad: 0.3,           // 배경 여백 (글자 크기 대비)
+};
+let layerSeq = 0;
+const newLayer = (o = {}) => {
+    const l = { id: ++layerSeq, text: '', ...STYLE_DEFAULT };
+    for (const k of ['text', ...Object.keys(STYLE_DEFAULT)]) if (o[k] !== undefined && o[k] !== null) l[k] = o[k];
+    return l;
+};
+const layers = ref([newLayer()]);
+const active = ref(0);
+const L = computed(() => layers.value[active.value]);
+const filled = () => layers.value.filter(l => l.text.trim());
+const hasText = computed(() => filled().length > 0);
+const styleOf = (l) => Object.fromEntries(Object.keys(STYLE_DEFAULT).map(k => [k, l[k]]));
+
+const focusText = () => nextTick(() => textInput.value?.focus());
+const selectLayer = (i) => { active.value = i; focusText(); };
+// 새 문구는 지금 문구의 색·크기·배경을 이어받고, 다른 문구와 겹치지 않는 자리(위·아래·가운데 중)에 둔다
+const addLayer = () => {
+    if (layers.value.length >= MAX_LAYERS) return;
+    const ys = layers.value.map(l => l.y);
+    const y = [0.12, 0.88, 0.5, 0.3, 0.7].find(v => ys.every(o => Math.abs(o - v) > 0.1)) ?? 0.5;
+    layers.value.push(newLayer({ ...styleOf(L.value), x: 0.5, y }));
+    active.value = layers.value.length - 1;
+    focusText();
+};
+const removeLayer = (i) => {
+    if (layers.value.length <= 1) return;
+    layers.value.splice(i, 1);
+    if (active.value >= layers.value.length || active.value > i) active.value = Math.max(0, active.value - 1);
+};
 
 // 폭에 맞춰 줄바꿈 (한글은 띄어쓰기가 없어도 끊어야 해서 글자 단위로 넘친 곳을 자른다)
 const wrapLines = (ctx, raw, maxW) => {
@@ -167,7 +210,11 @@ const wrapLines = (ctx, raw, maxW) => {
     return out;
 };
 
-const draw = () => {
+// 문구마다 그려진 영역 (그림 픽셀) — 끌기에서 «누른 곳에 어느 문구가 있나» 찾는 데 쓴다
+let boxes = [];
+
+// guides: 문구가 여러 개일 때 고른 문구에 점선 테두리 (미리보기 전용 — 복사·저장할 땐 빼고 그린다)
+const draw = ({ guides = true } = {}) => {
     const c = canvas.value;
     if (!c || !img) return;
     const W = img.naturalWidth, H = img.naturalHeight;
@@ -175,10 +222,27 @@ const draw = () => {
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(img, 0, 0, W, H);
-    const t = text.value.trim() ? text.value : '';
-    if (!t) return;
+    boxes = layers.value.map(l => drawLayer(ctx, l, W, H));
+    const b = boxes[active.value];
+    if (guides && b && layers.value.length > 1) {
+        const lw = Math.max(2, W / 300);
+        ctx.save();
+        ctx.lineWidth = lw;
+        ctx.setLineDash([lw * 4, lw * 3]);
+        ctx.strokeStyle = 'rgba(0,0,0,.7)';
+        ctx.strokeRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
+        ctx.lineDashOffset = lw * 3.5;
+        ctx.strokeStyle = 'rgba(255,255,255,.95)';
+        ctx.strokeRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
+        ctx.restore();
+    }
+};
 
-    const px = Math.max(12, Math.round(W * size.value / 100));
+const drawLayer = (ctx, L, W, H) => {
+    const t = L.text.trim() ? L.text : '';
+    if (!t) return null;
+
+    const px = Math.max(12, Math.round(W * L.size / 100));
     ctx.font = `800 ${px}px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -190,33 +254,39 @@ const draw = () => {
     const m0 = ctx.measureText(lines[0] || '가'), m1 = ctx.measureText(lines[lines.length - 1] || '가');
     const asc = m0.actualBoundingBoxAscent || px * 0.45, desc = m1.actualBoundingBoxDescent || px * 0.45;
     const span = lh * (lines.length - 1);                 // 첫 줄 가운데 ~ 마지막 줄 가운데
-    const stroke = outline.value ? Math.max(2, px * 0.16) : 0;
+    const stroke = L.outline ? Math.max(2, px * 0.16) : 0;
     const edge = stroke / 2;                              // 테두리가 잘리지 않을 만큼만 띄운다 (거의 0)
     const halfW = Math.min(W / 2, maxW / 2 + edge);
-    const cx = Math.min(Math.max(pos.value.x * W, halfW), W - halfW);
+    const cx = Math.min(Math.max(L.x * W, halfW), W - halfW);
     const upper = asc + span / 2 + edge, lower = desc + span / 2 + edge;
-    const cy = upper + lower >= H ? H / 2 : Math.min(Math.max(pos.value.y * H, upper), H - lower);
+    const cy = upper + lower >= H ? H / 2 : Math.min(Math.max(L.y * H, upper), H - lower);
     const top = cy - span / 2;
+    // 누르기 판정·점선 테두리용 영역 (손가락으로도 잡히게 조금 넉넉히)
+    const grab = Math.max(px * 0.25, W / 100);
+    const box = { cx, cy, x0: cx - halfW - grab, x1: cx + halfW + grab, y0: cy - upper - grab, y1: cy + lower + grab };
 
-    if (bgMode.value !== 'none') {
-        const pad = px * bgPad.value;
+    if (L.bgMode !== 'none') {
+        const pad = px * L.bgPad;
         const y0 = cy - span / 2 - asc - pad, y1 = cy + span / 2 + desc + pad;
-        const bw = bgWide.value ? W : maxW + pad * 2;
-        ctx.fillStyle = bgMode.value === 'shade' ? 'rgba(0,0,0,0.55)' : bgColor.value;
-        ctx.fillRect(bgWide.value ? 0 : cx - bw / 2, y0, bw, y1 - y0);
+        const bw = L.bgWide ? W : maxW + pad * 2;
+        ctx.fillStyle = L.bgMode === 'shade' ? 'rgba(0,0,0,0.55)' : L.bgColor;
+        ctx.fillRect(L.bgWide ? 0 : cx - bw / 2, y0, bw, y1 - y0);
+        box.y0 = Math.min(box.y0, y0); box.y1 = Math.max(box.y1, y1);
+        if (!L.bgWide) { box.x0 = Math.min(box.x0, cx - bw / 2); box.x1 = Math.max(box.x1, cx + bw / 2); }
     }
     lines.forEach((l, i) => {
         const y = top + i * lh;
-        if (outline.value) {
+        if (L.outline) {
             ctx.lineJoin = 'round';
             ctx.miterLimit = 2;
             ctx.lineWidth = stroke;
-            ctx.strokeStyle = isDark(color.value) ? '#FFFFFF' : '#000000';
+            ctx.strokeStyle = isDark(L.color) ? '#FFFFFF' : '#000000';
             ctx.strokeText(l, cx, y);
         }
-        ctx.fillStyle = color.value;
+        ctx.fillStyle = L.color;
         ctx.fillText(l, cx, y);
     });
+    return box;
 };
 
 // 어두운 글자색이면 흰 테두리, 밝으면 검은 테두리
@@ -225,7 +295,7 @@ const isDark = (hex) => {
     return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) < 128;
 };
 
-watch([text, pos, size, color, outline, bgMode, bgColor, bgWide, bgPad], draw, { deep: true });
+watch([layers, active], () => draw(), { deep: true });
 
 // ── 💬 문구 모음 (구글 로그인 · Netlify 함수 jjal-captions-api · GitHub JSON) ──
 const sharingOn = authEnabled;          // 구글 클라이언트 ID 가 설정돼 있을 때만 보인다
@@ -236,21 +306,11 @@ const saving = ref(false);
 const showLogin = ref(false);
 const loginEl = ref(null);
 
-const currentStyle = () => ({
-    x: pos.value.x, y: pos.value.y, size: size.value, color: color.value, outline: outline.value,
-    bgMode: bgMode.value, bgColor: bgColor.value, bgWide: bgWide.value, bgPad: bgPad.value,
-});
+// 문구 모음 한 건 = 첫 문구(text·style) + 나머지(style.more) — 옛 기록은 more 없이 한 개
 const applyCaption = (c) => {
-    const st = c.style || {};
-    text.value = c.text;
-    pos.value = { x: st.x ?? 0.5, y: st.y ?? 0.88 };
-    size.value = st.size ?? 9;
-    color.value = st.color || '#FFFFFF';
-    outline.value = st.outline !== false;
-    bgMode.value = st.bgMode || 'none';
-    bgColor.value = st.bgColor || '#FFFFFF';
-    bgWide.value = !!st.bgWide;
-    bgPad.value = st.bgPad ?? 0.3;
+    const { more = [], ...st } = c.style || {};
+    layers.value = [newLayer({ ...st, text: c.text }), ...more.slice(0, MAX_LAYERS - 1).map(m => newLayer(m))];
+    active.value = 0;
 };
 const ago = (iso) => {
     const s = (Date.now() - Date.parse(iso)) / 1000;
@@ -277,7 +337,9 @@ const share = async () => {
     if (!user.value) return askLogin();
     saving.value = true;
     try {
-        const { caption } = await saveCaption(props.image.id, text.value, currentStyle());
+        const [first, ...rest] = filled();
+        const style = { ...styleOf(first), ...(rest.length ? { more: rest.map(l => ({ text: l.text, ...styleOf(l) })) } : {}) };
+        const { caption } = await saveCaption(props.image.id, first.text, style);
         shared.value = [caption, ...shared.value];
         emit('toast', { message: '문구 모음에 남겼어요 — 다른 사람도 볼 수 있어요' });
     } catch (e) {
@@ -290,7 +352,7 @@ const toggleHidden = async (c) => {
     catch (e) { emit('toast', { message: e.message, type: 'error' }); }
 };
 const removeCaption = async (c) => {
-    if (!confirm(`「${c.text}」 문구를 지울까요?`)) return;
+    if (!confirm(`「${captionLabel(c)}」 문구를 지울까요?`)) return;
     try { await deleteCaption(c.id); shared.value = shared.value.filter(x => x.id !== c.id); }
     catch (e) { emit('toast', { message: e.message, type: 'error' }); }
 };
@@ -298,7 +360,7 @@ const removeCaption = async (c) => {
 const offSignIn = onSignIn(async () => {
     await refreshMe();
     await loadShared();
-    if (showLogin.value && text.value.trim()) { showLogin.value = false; share(); }
+    if (showLogin.value && hasText.value) { showLogin.value = false; share(); }
 });
 onUnmounted(offSignIn);
 if (sharingOn) {
@@ -333,12 +395,29 @@ const toRatio = (e) => {
         y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)),
     };
 };
+// 문구를 누르면 그 문구를 골라서(누른 자리 기준으로) 끌고, 빈 곳을 누르면 고른 문구를 그 자리로 옮긴다
+let grabOff = { x: 0, y: 0 };
+const moveActive = (p) => {
+    L.value.x = Math.min(1, Math.max(0, p.x - grabOff.x));
+    L.value.y = Math.min(1, Math.max(0, p.y - grabOff.y));
+};
 const onDown = (e) => {
     if (!loaded.value) return;
     if (picking.value) return pickColor(e);
+    const p = toRatio(e);
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const gx = p.x * W, gy = p.y * H;
+    // 위에 그려진(나중) 문구부터. 고른 문구가 겹쳐 있으면 그걸 먼저
+    const order = boxes.map((_, i) => i).reverse().sort((a, b) => (b === active.value) - (a === active.value));
+    const hit = order.find(i => { const b = boxes[i]; return b && gx >= b.x0 && gx <= b.x1 && gy >= b.y0 && gy <= b.y1; });
+    if (hit !== undefined) {
+        active.value = hit;
+        const b = boxes[hit];
+        grabOff = { x: p.x - b.cx / W, y: p.y - b.cy / H };
+    } else grabOff = { x: 0, y: 0 };
     dragging.value = true;
     canvas.value.setPointerCapture?.(e.pointerId);
-    pos.value = toRatio(e);
+    moveActive(p);
 };
 // 원본 그림(글자 없이)에서 누른 곳 주변 3x3 평균색을 배경색으로
 const pickColor = (e) => {
@@ -355,13 +434,17 @@ const pickColor = (e) => {
     bgColor.value = `#${hex(r)}${hex(g)}${hex(b)}`;
     picking.value = false;
 };
-const onMove = (e) => { if (dragging.value) pos.value = toRatio(e); };
+const onMove = (e) => { if (dragging.value) moveActive(toRatio(e)); };
 const onUp = () => { dragging.value = false; };
 
 // ── 내보내기 ──
 const fileName = () => `${props.image.name || 'jjal'}_문구.png`;
-const pngBlob = () => new Promise((resolve, reject) =>
-    canvas.value.toBlob(b => (b ? resolve(b) : reject(new Error('PNG 만들기 실패'))), 'image/png'));
+// 점선 테두리 없이 다시 그려 그 순간 그림을 떠 두고(toBlob 은 부를 때 그림을 복사한다) 바로 미리보기를 되돌린다
+const pngBlob = () => new Promise((resolve, reject) => {
+    draw({ guides: false });
+    canvas.value.toBlob(b => (b ? resolve(b) : reject(new Error('PNG 만들기 실패'))), 'image/png');
+    draw();
+});
 
 const copy = async () => {
     try {
@@ -399,6 +482,16 @@ const save = async () => {
 .preview.dragging { cursor: grabbing; }
 .loading { position: absolute; color: #ccc; font-size: 14px; }
 .controls { display: flex; flex-direction: column; gap: 12px; }
+.layers { display: flex; flex-wrap: wrap; gap: 6px; }
+.layer { display: inline-flex; align-items: center; max-width: 100%; background: var(--chip); border-radius: 999px; box-shadow: inset 0 0 0 1.5px transparent; }
+.layer.on { box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--accent-soft); }
+.layer-pick { height: 30px; padding: 0 12px; font-size: 13px; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sub) !important; }
+.layer.on .layer-pick { color: var(--text) !important; font-weight: 700; }
+.layer:has(.layer-x) .layer-pick { padding-right: 2px; }
+.layer-x { width: 26px; height: 30px; font-size: 16px; line-height: 1; color: var(--sub) !important; }
+.layer-x:hover { color: var(--text) !important; }
+.layer-add { height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; border: 1.5px dashed var(--line) !important; color: var(--sub) !important; }
+.layer-add:hover { border-color: var(--accent) !important; color: var(--text) !important; }
 .text { width: 100%; resize: vertical; min-height: 64px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); padding: 10px 12px; font: inherit; font-size: 16px; outline: 0; }
 .text:focus { border-color: var(--accent); }
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

@@ -40,6 +40,15 @@ describe('입력 검증', () => {
         expect(cleanStyle({ x: 5, y: -1, size: 99, color: 'red', bgMode: 'evil', bgColor: '#abcdef', extra: 1 }))
             .toEqual({ x: 1, y: 0, size: 20, color: '#FFFFFF', outline: true, bgMode: 'none', bgColor: '#ABCDEF', bgWide: false, bgPad: 0.3 });
     });
+    it('문구 여러 개: more 는 4개까지, 빈 문구는 빼고 각자 걸러 낸다', () => {
+        const more = [{ text: ' 둘째 ', x: 0.2, color: '#ff0000', evil: 1 }, { text: '  ' }, null,
+            ...Array.from({ length: 6 }, (_, i) => ({ text: `n${i}` }))];
+        const st = cleanStyle({ y: 0.1, more });
+        expect(st.more.map(m => m.text)).toEqual(['둘째', 'n0']);   // 앞 4개 중 빈 것 2개 빠짐
+        expect(st.more[0]).toEqual({ text: '둘째', x: 0.2, y: 0.88, size: 9, color: '#FF0000', outline: true, bgMode: 'none', bgColor: '#FFFFFF', bgWide: false, bgPad: 0.3 });
+        expect(cleanStyle({ more: [{ text: '' }] })).not.toHaveProperty('more');
+        expect(cleanStyle({ more: 'x' })).not.toHaveProperty('more');
+    });
     it('문구: NFC·공백 정리·길이 제한', () => {
         expect(cleanText('  안녕\r\n\n\n\n하세요 ')).toBe('안녕\n\n하세요');
         expect(cleanText('ㅎ'.normalize('NFD'))).toBe('ㅎ'.normalize('NFC'));
