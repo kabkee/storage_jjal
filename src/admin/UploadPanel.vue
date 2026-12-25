@@ -47,7 +47,7 @@
               <v-progress-circular color="primary" indeterminate />
               <div class="mt-2">AI가 짤을 보고 있어… (보통 5~15초)</div>
             </div>
-            <template v-else>
+            <template v-else-if="forms[u.id]">
               <TagEditor v-model="forms[u.id]" :taxonomy="taxonomy" @taxonomy-updated="t => emit('taxonomy-updated', t)" />
             </template>
           </v-col>
@@ -92,6 +92,13 @@ function applyUploads (list) {
     if (!forms[u.id]) forms[u.id] = pickFields(u.draft || { name: u.originalName.replace(/\.[^.]+$/, '') })
   }
   uploads.value = list
+}
+
+// 카드를 먼저 목록에서 빼고 폼을 지운다. 폼만 지우면 남은 카드의 TagEditor 가 undefined 를 받아 화면 전체가 멈춘다.
+function dropUpload (id) {
+  uploads.value = uploads.value.filter(x => x.id !== id)
+  delete forms[id]
+  delete hints[id]
 }
 
 let timer = null
@@ -143,7 +150,7 @@ async function remove (u) {
   busy[u.id] = true
   try {
     await api.removeUpload(u.id)
-    delete forms[u.id]
+    dropUpload(u.id)
     await refresh()
   } catch (e) {
     toast(e.message, 'error')
@@ -156,7 +163,7 @@ async function commit (u, { quiet = false } = {}) {
   busy[u.id] = true
   try {
     const { image } = await api.commitUpload(u.id, forms[u.id])
-    delete forms[u.id]
+    dropUpload(u.id)
     emit('committed', image)
     if (!quiet) toast(`#${image.id} «${image.name}» 등록했어. 배포하려면 위의 «배포» 버튼을 눌러줘`)
     return true
