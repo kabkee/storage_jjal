@@ -1,5 +1,7 @@
 // 관리 화면에서 바꾼 짤 데이터만 골라 커밋하고, 원하면 push(= Amplify 자동 배포)한다.
 const { execFileSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
 const store = require('./store');
 
 const DEPLOY_BRANCH = 'jjal_kabkee';
@@ -75,9 +77,12 @@ function publish({ push }) {
   const st = status();
   let committed = null;
   if (st.changedFiles > 0) {
-    git('add', '-A', '--', ...DATA_PATHS);
+    // 파일이 하나도 없는 폴더(지금의 jpg·png)를 git 에 넘기면 pathspec 오류로 커밋이 실패한다.
+    // 그래서 폴더 이름이 아니라 실제로 바뀐 파일만 골라 커밋한다.
+    git('add', '-A', '--', ...DATA_PATHS.filter(p => fs.existsSync(path.join(store.ROOT, p)) || git('ls-files', '--', p)));
+    const files = git('diff', '--cached', '--name-only', '--no-renames', '-z', '--', ...DATA_PATHS).split('\0').filter(Boolean);
     const message = buildMessage(st);
-    git('commit', '-m', message, '--', ...DATA_PATHS);
+    git('commit', '-m', message, '--', ...files);
     committed = { sha: git('rev-parse', '--short', 'HEAD'), message };
   }
   let pushed = false;

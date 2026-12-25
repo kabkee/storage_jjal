@@ -97,7 +97,10 @@ export default function adminPlugin () {
           try {
             send(res, 200, await handler(req, m.slice(1)))
           } catch (e) {
-            send(res, e.status || 500, { error: e.message })
+            // git 같은 자식 프로세스 오류의 status 는 종료 코드(1, 128…)라 HTTP 상태로 쓰면 서버가 죽는다.
+            const status = e.status >= 400 && e.status < 600 ? e.status : 500
+            if (status === 500) console.error(`[admin] ${method} ${url}`, e)
+            send(res, status, { error: e.message })
           }
           return
         }
