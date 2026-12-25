@@ -1440,5 +1440,22 @@
         "added": "2026-11-16",
         "md5": "2d41faef7c5cfee3a003ce4c7b3e6043",
         "animated": true
+    },
+    {
+        "id": "333",
+        "name": "짝짝짝짝 박수",
+        "file": "assets/gif/fd763213-b5d2-4ab9-905d-9c7998f89c36.gif",
+        "thumb": "assets/thumbs/fd763213-b5d2-4ab9-905d-9c7998f89c36.webp",
+        "emotion": [
+            "기쁨/행복"
+        ],
+        "situation": [
+            "축하",
+            "동의/긍정"
+        ],
+        "tag": "박수, Clap, 짝짝짝, Applause, 축하, Congrats, 최고, Well done, 웃음, Smile, 환호, Cheer, 여자, Woman, 후드티, Hoodie, 예능, Variety show",
+        "added": "2026-12-25",
+        "md5": "f9d38687b802c6ab3e4b2ca70af3340d",
+        "animated": true
     }
 ]
