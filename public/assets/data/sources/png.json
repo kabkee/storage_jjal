@@ -1363,5 +1363,22 @@
         "tag": "피곤, Tired, 여우, Fox, 티베트여우, Tibetan fox, 잠, Sleep, 내셔널지오그래픽, National Geographic",
         "added": "2026-10-02",
         "md5": "cd0f2f88f512161438f98c187ed154dc"
+    },
+    {
+        "id": "335",
+        "name": "Thank you for your service",
+        "file": "assets/webp/57231006-d297-477e-92f1-cab7ea308e86.webp",
+        "thumb": "assets/thumbs/57231006-d297-477e-92f1-cab7ea308e86.webp",
+        "emotion": [
+            "웃김",
+            "자신감/뿌듯"
+        ],
+        "situation": [
+            "감사",
+            "놀리기/드립"
+        ],
+        "tag": "Thank you for your service, 당신의 노고에 감사합니다, 감사, Thanks, 경례, Salute, 독수리, Bald eagle, 성조기, American flag, 미국, USA, 군복, Military uniform, 훈장, Medal, 눈물, Tear, 불꽃놀이, Fireworks",
+        "added": "2026-12-30",
+        "md5": "ba05748f2875853fe1133a5507bd92d9"
     }
 ]
