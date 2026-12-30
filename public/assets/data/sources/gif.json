@@ -1457,5 +1457,23 @@
         "added": "2026-12-25",
         "md5": "f9d38687b802c6ab3e4b2ca70af3340d",
         "animated": true
+    },
+    {
+        "id": "334",
+        "name": "이 뭔 개소리야!",
+        "file": "assets/gif/5d8ae06f-a592-4713-ba2b-4e5aaa4e7575.gif",
+        "thumb": "assets/thumbs/5d8ae06f-a592-4713-ba2b-4e5aaa4e7575.webp",
+        "emotion": [
+            "황당",
+            "분노"
+        ],
+        "situation": [
+            "거절/부정",
+            "비난/지적"
+        ],
+        "tag": "이 뭔 개소리야, What nonsense, 개소리, Bullshit, 황당, Absurd, 버럭, Yelling, 호통, Scolding, 사극, Historical drama, 장군, General, 갑옷, Armor, 수염, Beard, MBC드라마, MBC drama",
+        "added": "2026-12-30",
+        "md5": "01e668a276a2c936495f7e12c8dcc5cc",
+        "animated": true
     }
 ]
