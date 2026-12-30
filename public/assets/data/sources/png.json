@@ -1380,5 +1380,56 @@
         "tag": "Thank you for your service, 당신의 노고에 감사합니다, 감사, Thanks, 경례, Salute, 독수리, Bald eagle, 성조기, American flag, 미국, USA, 군복, Military uniform, 훈장, Medal, 눈물, Tear, 불꽃놀이, Fireworks",
         "added": "2026-12-30",
         "md5": "ba05748f2875853fe1133a5507bd92d9"
+    },
+    {
+        "id": "336",
+        "name": "다들 기다려봐 알아들을 수 있을 것 같아",
+        "file": "assets/webp/6d8fbd0a-3533-488e-912a-92a46f774313.webp",
+        "thumb": "assets/thumbs/6d8fbd0a-3533-488e-912a-92a46f774313.webp",
+        "emotion": [
+            "웃김",
+            "자신감/뿌듯"
+        ],
+        "situation": [
+            "놀리기/드립",
+            "질문/궁금"
+        ],
+        "tag": "다들 기다려봐, Wait everyone, 잘 하면 내가 알아들을 수 있을 거 같아, I might understand, 이해, Understand, 개, Dog, 강아지, Puppy, 만화, Cartoon",
+        "added": "2026-12-30",
+        "md5": "0c6f13b445acf4b7e9ab0ab2ea61343f"
+    },
+    {
+        "id": "337",
+        "name": "뭐야 이거 틀니?",
+        "file": "assets/webp/08885c2e-ae92-4272-942e-16eba2bca498.webp",
+        "thumb": "assets/thumbs/08885c2e-ae92-4272-942e-16eba2bca498.webp",
+        "emotion": [
+            "황당",
+            "놀람/충격"
+        ],
+        "situation": [
+            "질문/궁금",
+            "놀리기/드립"
+        ],
+        "tag": "뭐야 이거, What is this, 틀니, Denture, 이빨, Teeth, 만화, Manga, 당황, Confused",
+        "added": "2026-12-30",
+        "md5": "1ed314d75a486063e75fecf0ced78cb7"
+    },
+    {
+        "id": "338",
+        "name": "말하기 전에 생각했나요?",
+        "file": "assets/webp/041df41e-61b2-4647-a88d-dcddf74b1b83.webp",
+        "thumb": "assets/thumbs/041df41e-61b2-4647-a88d-dcddf74b1b83.webp",
+        "emotion": [
+            "황당",
+            "무표정/시크"
+        ],
+        "situation": [
+            "비난/지적",
+            "놀리기/드립"
+        ],
+        "tag": "말하기 전에 생각했나요, Did you think before speaking, 생각, Think, 말조심, Watch your words, 애니, Animation, 왕관, Crown",
+        "added": "2026-12-30",
+        "md5": "90d0c165f9f2c263571b8b3e269073c2"
     }
 ]
