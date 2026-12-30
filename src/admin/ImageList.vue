@@ -25,7 +25,7 @@
         <v-card class="h-100" hover @click="openEdit(img)">
           <v-img :src="'/' + (img.thumb || img.file)" aspect-ratio="1" cover />
           <v-card-text class="pa-2">
-            <div class="text-caption text-medium-emphasis">#{{ img.id }} · {{ img.type }}<span v-if="img.added"> · {{ img.added }}</span></div>
+            <div class="text-caption text-medium-emphasis">#{{ img.id }} · {{ img.type }}<span v-if="img.added"> · {{ img.added }}</span><span v-if="img.fun"> · 🤣 재미</span></div>
             <div class="font-weight-bold text-truncate" :title="img.name">{{ img.name }}</div>
             <div class="mt-1">
               <v-chip v-for="e in img.emotion" :key="e" class="mr-1 mb-1" color="deep-orange" size="x-small" variant="outlined">{{ e }}</v-chip>
@@ -135,19 +135,21 @@ const hint = ref('')
 const suggesting = ref(false)
 const saving = ref(false)
 
+const editFields = img => ({ ...pickFields(img), fun: !!img?.fun })
+
 function openEdit (img) {
   editing.value = img
-  form.value = pickFields(img)
+  form.value = editFields(img)
   draft.value = null
   hint.value = ''
   dialog.value = true
 }
-const reset = () => { form.value = pickFields(editing.value); draft.value = null }
+const reset = () => { form.value = editFields(editing.value); draft.value = null }
 
 const changedFields = computed(() => {
   if (!editing.value) return []
-  const orig = pickFields(editing.value)
-  const labels = { name: '이름', emotion: '감정', situation: '상황', tag: '태그' }
+  const orig = editFields(editing.value)
+  const labels = { name: '이름', emotion: '감정', situation: '상황', tag: '태그', fun: '재미 목록' }
   return Object.keys(labels).filter(k => JSON.stringify(orig[k]) !== JSON.stringify(form.value[k])).map(k => labels[k])
 })
 
@@ -158,7 +160,7 @@ async function suggest () {
   try {
     const res = await api.suggestForImage(editing.value.id, hint.value)
     draft.value = res.draft
-    form.value = pickFields(res.draft)
+    form.value = { ...pickFields(res.draft), fun: form.value.fun }
   } catch (e) {
     toast(e.message, 'error')
   } finally {
@@ -172,7 +174,7 @@ async function save () {
     const { image } = await api.updateImage(editing.value.id, form.value)
     emit('saved', image)
     editing.value = image
-    form.value = pickFields(image)
+    form.value = editFields(image)
     draft.value = null
     toast(`#${image.id} 저장했어. 배포하려면 위의 «배포» 버튼을 눌러줘`)
   } catch (e) {

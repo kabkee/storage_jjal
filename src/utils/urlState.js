@@ -2,6 +2,7 @@
 // 예: /?search=카드&emotion=웃김,황당&situation=한턱/쏘기&motion=still
 // motion: still(정지 이미지만) | anim(움짤만) | 없음(전체). 옛 링크의 nogif=1 은 motion=still 로 읽는다
 //     /?ids=309,310,311  (골라서 공유한 짤만 보기)
+//     /?fun=1  (「재미」 목록)
 // 태그 라벨에는 '/'는 있어도 ','는 없으므로 ','를 다중값 구분자로 쓴다.
 
 const SEP = ','
@@ -48,17 +49,19 @@ export function parseFilterQuery(query = {}, taxonomy) {
     emotion: splitList(query.emotion, taxonomy && taxonomy.emotion.map(t => t.ko)),
     situation: splitList(query.situation, taxonomy && taxonomy.situation.map(t => t.ko)),
     motion: parseMotion(query),
-    ids: parseIds(query.ids)
+    ids: parseIds(query.ids),
+    ...(first(query.fun) === '1' ? { fun: true } : {})
   }
 }
 
-export function buildFilterQuery({ search, emotion, situation, motion, ids }) {
+export function buildFilterQuery({ search, emotion, situation, motion, ids, fun }) {
   const query = {}
   if (search) query.search = search
   if (emotion && emotion.length) query.emotion = emotion.join(SEP)
   if (situation && situation.length) query.situation = situation.join(SEP)
   if (motion === 'still' || motion === 'anim') query.motion = motion
   if (ids && ids.length) query.ids = ids.join(SEP)
+  if (fun) query.fun = '1'
   return query
 }
 

@@ -45,6 +45,9 @@
                 <button v-for="[v, l, t] in MOTION_OPTIONS" :key="v" :class="{ on: motionFilter === v }" :title="t"
                     @click="motionFilter = v">{{ l }}</button>
             </div>
+            <!-- 구경용 짤 모음. 첫 화면에는 안 나온다 -->
+            <button class="drop fun" :class="{ has: funOnly }" :aria-pressed="funOnly" title="그냥 재미로 보는 짤 모음"
+                @click="funOnly = !funOnly">🤣 재미</button>
             <div class="spacer"></div>
             <a v-if="showHelperLink" href="#" class="helper-link" :title="`움짤도 클릭 한 번으로 카톡에 보내는 「짤 복사 도우미」(${helperOsName}) 설치 안내`"
                 @click.prevent="openHelperGuide(null)">
@@ -105,6 +108,7 @@
         <!-- ── 짤 목록 ── -->
         <section class="section">
             <h3 v-if="showRecent" class="section-title">전체 짤</h3>
+            <h3 v-if="funOnly && !sharedIds.length" class="section-title">🤣 재미 — 그냥 보는 짤</h3>
             <div v-if="filteredImages.length" class="grid">
                 <div v-for="img in filteredImages" :key="img.file" class="card image-container"
                     :class="{ selected: selectMode && selectedIds.includes(img.id) }" :data-file="img.file"
@@ -359,7 +363,7 @@ import { authEnabled, user, isAdmin, renderSignInButton, onSignIn, signOut } fro
 import { refreshMe } from '@/utils/captionsApi';
 import { useRoute, useRouter } from 'vue-router';
 import { useDisplay, useTheme } from 'vuetify';
-import { matchesSearch, matchesFacetFilters } from '@/utils/imageFilter';
+import { matchesSearch, matchesFacetFilters, inCollection } from '@/utils/imageFilter';
 import { parseFilterQuery, buildFilterQuery, recentIds, orderByIds } from '@/utils/urlState';
 
 const { width } = useDisplay();
@@ -383,6 +387,7 @@ const copiedKey = ref(null);        // 「복사됨」 표시 중인 카드 (id 
 const MOTION_OPTIONS = [['all', '전부', '정지·움짤 모두'], ['still', '정지', '움직이지 않는 이미지만 (클릭하면 바로 복사)'], ['anim', '움짤', '움직이는 짤만']];
 // 공유 링크(/?ids=...)로 들어왔을 때 보여줄 짤 id 목록 (URL과 동기화)
 const sharedIds = ref([]);
+const funOnly = ref(false);        // 「🤣 재미」 목록 보기 (URL fun=1)
 // 골라서 공유: 선택 모드에선 짤 클릭이 복사 대신 선택이 된다
 const selectMode = ref(false);
 const selectedIds = ref([]);
@@ -470,6 +475,7 @@ const applyFilterQuery = (query, { initial = false } = {}) => {
     if (parsed.motion !== null) motionFilter.value = parsed.motion;
     else if (!initial) motionFilter.value = 'all';
     sharedIds.value = parsed.ids;
+    funOnly.value = !!parsed.fun;
 };
 
 const currentFilterQuery = () => buildFilterQuery({
@@ -477,7 +483,8 @@ const currentFilterQuery = () => buildFilterQuery({
     emotion: selectedEmotion.value,
     situation: selectedSituation.value,
     motion: motionFilter.value,
-    ids: sharedIds.value
+    ids: sharedIds.value,
+    fun: funOnly.value
 });
 
 const sameQuery = (a, b) => {
@@ -486,7 +493,7 @@ const sameQuery = (a, b) => {
 };
 
 // 화면 상태 -> URL (검색어 입력/칩 클릭/정지·움짤 필터 모두 반영, 히스토리는 쌓지 않음)
-watch([search, selectedEmotion, selectedSituation, motionFilter, sharedIds], () => {
+watch([search, selectedEmotion, selectedSituation, motionFilter, sharedIds, funOnly], () => {
     if (!urlSyncReady.value) return;
     const query = currentFilterQuery();
     if (!sameQuery(query, route.query)) router.replace({ query });
@@ -519,7 +526,8 @@ const filteredImages = computed(() => {
     const isShared = sharedIds.value.length > 0;
     // 공유 링크면 고른 순서대로 그 짤만
     const base = isShared ? orderByIds(images.value, sharedIds.value) : images.value;
-    let filtered = base.filter(img =>
+    const scope = { funOnly: funOnly.value, searching: !!search.value, shared: isShared };
+    let filtered = base.filter(img => inCollection(img, scope) &&
         matchesFacetFilters(img, { emotion: selectedEmotion.value, situation: selectedSituation.value })
     );
     if (search.value) {
@@ -533,16 +541,18 @@ const filteredImages = computed(() => {
 
 const activeFilterCount = computed(() => selectedEmotion.value.length + selectedSituation.value.length);
 
+// 지금 목록(첫 화면 또는 재미)에 있는 짤 — 비어 있는 감정·상황 칩이 안 뜨게
+const collectionImages = computed(() => images.value.filter(img => inCollection(img, { funOnly: funOnly.value })));
 const emotionCounts = computed(() => {
     const counts = {};
-    images.value.forEach(img => {
+    collectionImages.value.forEach(img => {
         (img.emotion || []).forEach(e => { counts[e] = (counts[e] || 0) + 1; });
     });
     return counts;
 });
 const situationCounts = computed(() => {
     const counts = {};
-    images.value.forEach(img => {
+    collectionImages.value.forEach(img => {
         (img.situation || []).forEach(s => { counts[s] = (counts[s] || 0) + 1; });
     });
     return counts;
@@ -573,12 +583,13 @@ const resetAll = () => {
     clearFilters();
     motionFilter.value = 'all';
     sharedIds.value = [];
+    funOnly.value = false;
     openAxis.value = null;
 };
 const toggleAxis = (axis) => { openAxis.value = openAxis.value === axis ? null : axis; };
 
 // 「최근 쓴 짤」 띠: 검색·필터·공유 보기·선택 모드가 아닐 때만
-const showRecent = computed(() => !search.value && !activeFilterCount.value && motionFilter.value === 'all'
+const showRecent = computed(() => !search.value && !activeFilterCount.value && motionFilter.value === 'all' && !funOnly.value
     && !sharedIds.value.length && !selectMode.value && favImages.value.length > 0);
 const removeRecent = (img) => {
     favImageIdxs.value = favImageIdxs.value.filter(f => f !== img.file);
@@ -729,7 +740,7 @@ const onImageClick = (img, where = 'g') => {
 };
 const selectRecent = () => {
     const count = Math.min(Math.max(Number(recentCount.value) || 3, 1), 50);
-    selectedIds.value = recentIds(images.value, count);
+    selectedIds.value = recentIds(collectionImages.value, count);
 };
 const copyShareLink = async () => {
     // 1개면 그 짤이 미리보기에 뜨는 정적 페이지(/s/<id>.html, 빌드 때 생성), 여러 개면 SPA 링크
@@ -1045,6 +1056,7 @@ body, .v-application {
 .drop.has, .drop.open { border-color: var(--accent) !important; }
 .drop.has { font-weight: 700; background: var(--accent-soft) !important; }
 .drop .caret { opacity: .6; }
+.drop.fun { padding: 0 14px; }
 .seg { display: inline-flex; background: var(--chip); border-radius: 999px; padding: 3px; }
 .seg button { height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; color: var(--sub) !important; }
 .seg button.on { background: var(--surface); color: var(--text) !important; font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }

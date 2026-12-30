@@ -9,6 +9,18 @@
       @update:model-value="v => patch({ name: v })"
     />
 
+    <!-- 등록된 짤 편집에서만 (올리기 화면의 폼에는 fun 이 없다) -->
+    <v-switch
+      v-if="modelValue.fun !== undefined"
+      :model-value="modelValue.fun"
+      :disabled="disabled"
+      color="primary"
+      density="compact"
+      hide-details
+      label="🤣 재미 목록 (첫 화면에서 숨기고 「재미」에서만 보여줌)"
+      @update:model-value="v => patch({ fun: !!v })"
+    />
+
     <div v-for="axis in axes" :key="axis.key" class="mt-3">
       <div class="d-flex align-center text-caption text-medium-emphasis">
         {{ axis.label }}

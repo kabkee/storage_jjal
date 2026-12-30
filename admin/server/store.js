@@ -50,7 +50,7 @@ function cleanTag(tag) {
 }
 
 // 감정·상황 값이 taxonomy 에 있는지 확인하고 정리한 필드를 돌려준다. 문제가 있으면 throw.
-function validateFields({ name, emotion, situation, tag }, taxonomy = readTaxonomy()) {
+function validateFields({ name, emotion, situation, tag, fun }, taxonomy = readTaxonomy()) {
   const errors = [];
   const cleanName = nfc(name).trim();
   if (!cleanName) errors.push('이름이 비어 있어');
@@ -69,7 +69,7 @@ function validateFields({ name, emotion, situation, tag }, taxonomy = readTaxono
     err.status = 400;
     throw err;
   }
-  return { name: cleanName, emotion: cleanEmotion, situation: cleanSituation, tag: cleanTag(tag) };
+  return { name: cleanName, emotion: cleanEmotion, situation: cleanSituation, tag: cleanTag(tag), ...(typeof fun === 'boolean' ? { fun } : {}) };
 }
 
 function updateImage(id, fields) {
@@ -82,6 +82,7 @@ function updateImage(id, fields) {
     if (idx === -1) continue;
     // 키 순서를 유지한 채 편집 가능한 필드만 바꾼다(레거시 category_* 같은 필드는 그대로 둔다).
     data[idx] = { ...data[idx], ...clean };
+    if (!data[idx].fun) delete data[idx].fun;
     writeJson(p, data);
     regenerateData();
     return { ...data[idx], type };

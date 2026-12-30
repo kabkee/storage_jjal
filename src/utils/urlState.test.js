@@ -58,6 +58,15 @@ describe('buildFilterQuery', () => {
   })
 })
 
+describe('fun', () => {
+  it('round-trips fun=1 and omits it otherwise', () => {
+    expect(buildFilterQuery({ fun: true })).toEqual({ fun: '1' })
+    expect(parseFilterQuery({ fun: '1' }, taxonomy).fun).toBe(true)
+    expect(parseFilterQuery({}, taxonomy).fun).toBeUndefined()
+    expect(buildFilterQuery({ fun: false })).toEqual({})
+  })
+})
+
 describe('ids', () => {
   it('parses ids keeping order, dropping junk and duplicates', () => {
     expect(parseFilterQuery({ ids: '311, 9,abc,,311,-1' }, taxonomy).ids).toEqual(['311', '9'])

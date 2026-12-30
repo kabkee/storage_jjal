@@ -30,7 +30,8 @@
             "밥/먹방/술"
         ],
         "thumb": "assets/thumbs/f2b803a9-4686-48cc-b986-132d78277827.webp",
-        "md5": "f4646fefb0b0b0b715a194b42e9a5736"
+        "md5": "f4646fefb0b0b0b715a194b42e9a5736",
+        "fun": true
     },
     {
         "id": "3",
@@ -214,7 +215,8 @@
             "놀리기/드립"
         ],
         "thumb": "assets/thumbs/cb58bcf9-91c5-4cfd-94a4-fc1d363c2f21.webp",
-        "md5": "3fe0b9d1e0cf2cb09693c87e8d174b1f"
+        "md5": "3fe0b9d1e0cf2cb09693c87e8d174b1f",
+        "fun": true
     },
     {
         "id": "14",
@@ -545,7 +547,8 @@
             "놀리기/드립"
         ],
         "thumb": "assets/thumbs/098d4bb4-45ea-4fc7-8205-2a5737c8c74b.webp",
-        "md5": "08aad46bfc94edb51905080bbc8f3b1d"
+        "md5": "08aad46bfc94edb51905080bbc8f3b1d",
+        "fun": true
     },
     {
         "id": "36",
@@ -774,7 +777,8 @@
             "비난/지적"
         ],
         "thumb": "assets/thumbs/e48d8fd9-ba95-4a60-8c55-6ba0b14f216a.webp",
-        "md5": "9bcd0a68066d1e22d1c804ac698098e3"
+        "md5": "9bcd0a68066d1e22d1c804ac698098e3",
+        "fun": true
     },
     {
         "id": "51",
@@ -822,7 +826,8 @@
             "놀리기/드립"
         ],
         "thumb": "assets/thumbs/a1f41a4e-cdfd-4e51-8c4f-95b462c021c4.webp",
-        "md5": "0e63c45de32d8239676e4ffbdd8be9b4"
+        "md5": "0e63c45de32d8239676e4ffbdd8be9b4",
+        "fun": true
     },
     {
         "id": "54",
@@ -1127,7 +1132,8 @@
             "축하"
         ],
         "thumb": "assets/thumbs/7bfaa8ca-dc14-4feb-9139-db3e34eb446f.webp",
-        "md5": "3a65b4d815ba7c0c55d75aa7ae791950"
+        "md5": "3a65b4d815ba7c0c55d75aa7ae791950",
+        "fun": true
     },
     {
         "id": "73",
@@ -1389,7 +1395,8 @@
             "비난/지적"
         ],
         "thumb": "assets/thumbs/fd17b281-b927-48e0-b5ea-69cab8c0a616.webp",
-        "md5": "9f6493fc53745c1412dd56fc339b236a"
+        "md5": "9f6493fc53745c1412dd56fc339b236a",
+        "fun": true
     },
     {
         "id": "90",
@@ -1438,7 +1445,8 @@
             "자랑"
         ],
         "thumb": "assets/thumbs/22217597-0a92-4286-998b-80053e91af48.webp",
-        "md5": "a7ef03299f71dec8ec2925a3cf518af9"
+        "md5": "a7ef03299f71dec8ec2925a3cf518af9",
+        "fun": true
     },
     {
         "id": "93",
@@ -1811,7 +1819,8 @@
             "놀리기/드립"
         ],
         "thumb": "assets/thumbs/KakaoTalk_Photo_2021-08-25-12-11-30.webp",
-        "md5": "2e73893fa5816dbefbbef7db9a2b700e"
+        "md5": "2e73893fa5816dbefbbef7db9a2b700e",
+        "fun": true
     },
     {
         "id": "119",
@@ -2107,7 +2116,8 @@
             "질문/궁금"
         ],
         "thumb": "assets/thumbs/125637cb-1b90-4721-9a76-5f591c108cda.webp",
-        "md5": "df1a3b630086bcbf9488179304f7ea1e"
+        "md5": "df1a3b630086bcbf9488179304f7ea1e",
+        "fun": true
     },
     {
         "id": "318",
@@ -2158,7 +2168,8 @@
             "회사/업무"
         ],
         "thumb": "assets/thumbs/b8141690-3fa3-443a-8701-48add60d2a17.webp",
-        "md5": "5e403449bf7a5556618b37c2693dbf52"
+        "md5": "5e403449bf7a5556618b37c2693dbf52",
+        "fun": true
     },
     {
         "id": "321",

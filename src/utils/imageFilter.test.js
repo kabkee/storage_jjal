@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { matchesSearch, matchesFacetFilters } from './imageFilter'
+import { matchesSearch, matchesFacetFilters, inCollection } from './imageFilter'
 
 describe('matchesSearch', () => {
   const image = {
@@ -58,5 +58,22 @@ describe('matchesFacetFilters', () => {
     const legacy = { category_1: 'GIF' }
     expect(matchesFacetFilters(legacy, { emotion: ['웃김'] })).toBe(false)
     expect(matchesFacetFilters(legacy, {})).toBe(true)
+  })
+})
+
+describe('inCollection', () => {
+  const fun = { fun: true }
+  const normal = {}
+
+  it('hides fun images on the main list and shows only them in the fun list', () => {
+    expect(inCollection(fun)).toBe(false)
+    expect(inCollection(normal)).toBe(true)
+    expect(inCollection(fun, { funOnly: true })).toBe(true)
+    expect(inCollection(normal, { funOnly: true })).toBe(false)
+  })
+
+  it('includes fun images when searching or viewing a shared link', () => {
+    expect(inCollection(fun, { searching: true })).toBe(true)
+    expect(inCollection(fun, { shared: true })).toBe(true)
   })
 })
