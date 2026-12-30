@@ -139,23 +139,6 @@
         "animated": true
     },
     {
-        "id": "206",
-        "name": "그림 구리다던 부모님",
-        "file": "assets/gif/3qa733k74ju91.gif",
-        "tag": "gif, Meme, 밈, Art, 예술, Drawing, 그림, Criticism, 비판, John Wick, 존 윅, Determination, 결단력",
-        "category_1": "GIF",
-        "category_2": null,
-        "emotion": [
-            "웃김"
-        ],
-        "situation": [
-            "자랑"
-        ],
-        "thumb": "assets/thumbs/3qa733k74ju91.webp",
-        "md5": "7a6b18db2f54bde65624df7c084759ad",
-        "animated": true
-    },
-    {
         "id": "208",
         "name": "춤",
         "file": "assets/gif/72254152-9ab6-4d5c-ae90-28977be8766d.gif",
@@ -187,23 +170,6 @@
         ],
         "thumb": "assets/thumbs/3aeec21e-c19d-4f1b-b95b-61faacf41cb6.webp",
         "md5": "2b526a7e2712f7d0d383ecd4ac4b9ccc",
-        "animated": true
-    },
-    {
-        "id": "210",
-        "name": "잔치 자리 손짓",
-        "file": "assets/gif/yes.gif",
-        "tag": "gif, Korean wedding, 한국 결혼식, Hanbok, 한복, Giving a speech, 연설, Tradition, 전통, Alcohol bottles, 술병, Man explaining, 설명하는 남자",
-        "category_1": "GIF",
-        "category_2": null,
-        "emotion": [
-            "자신감/뿌듯"
-        ],
-        "situation": [
-            "한턱/쏘기"
-        ],
-        "thumb": "assets/thumbs/yes.webp",
-        "md5": "8d0880fc535ba59ac3b921c997e65167",
         "animated": true
     },
     {
@@ -979,23 +945,6 @@
         ],
         "thumb": "assets/thumbs/101_5516a01b4f15d_2695.webp",
         "md5": "c2afe0dfff01bf12c4ec5ae3b78fefe8",
-        "animated": true
-    },
-    {
-        "id": "258",
-        "name": "응응",
-        "file": "assets/gif/363ec031-d164-413b-99dd-413a3ee647b8.gif",
-        "tag": "gif, Drawing, 그림, Portrait, 초상화, Sketch, 스케치, Will Poulter, 윌 폴터, You guys are getting paid, 월급 받으세요?, Meme, 밈, Art, 예술",
-        "category_1": "GIF",
-        "category_2": null,
-        "emotion": [
-            "무표정/시크"
-        ],
-        "situation": [
-            "동의/긍정"
-        ],
-        "thumb": "assets/thumbs/363ec031-d164-413b-99dd-413a3ee647b8.webp",
-        "md5": "cc0149aabd8502f6a9acaa9ef4243407",
         "animated": true
     },
     {
